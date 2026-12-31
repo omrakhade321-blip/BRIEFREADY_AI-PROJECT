@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady AI — Smart Project Brief Generator</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand" data-nav="landing">
+        <div class="brand-logo">BR</div>
+        <div>
+          <div class="brand-title">BRIEFREADY <span>AI</span></div>
+          <div class="brand-sub">Smart Briefs. Clear Directions.</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList"></nav>
+
+      <div class="sidebar-footer" id="sidebarFooter"></div>
+    </aside>
+
+    <div class="content-wrap">
+      <header class="topbar">
+        <button class="icon-btn mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Menu">☰</button>
+        <div class="topbar-engine" id="engineBadge">Loading engine status…</div>
+        <div class="topbar-actions" id="topbarActions"></div>
+      </header>
+
+      <main class="main" id="viewRoot"></main>
+
+      <footer class="footer">
+        <div><b>BriefReady AI</b> — Smart Briefs. Clear Directions. &nbsp;|&nbsp; Team <b>Code Warrior</b></div>
+        <div class="footer-links">
+          <a href="#privacy">Privacy Policy</a>
+          <a href="#terms">Terms</a>
+          <a href="/api/docs" target="_blank">API Docs</a>
+          <a href="#admin-login">Admin Portal</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

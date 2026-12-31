@@ -1,0 +1,25 @@
+{
+  "samples": [
+    {
+      "id": "ecommerce",
+      "name": "E-commerce Website",
+      "category": "E-commerce / Web Application",
+      "short_description": "A typical vague client request asking for a fast, modern online store without specifying budget, deadline, payment gateway, or user roles.",
+      "request": "Build a modern website quickly for my business. Customers should see products and purchase them online. Make it attractive and easy to use. They should be able to search items, add products to a cart, and track their orders. I also want to update product prices and stock myself whenever needed. It should work nicely on mobile phones and load fast."
+    },
+    {
+      "id": "college_mgmt",
+      "name": "College Management System",
+      "category": "Education / ERP Software",
+      "short_description": "A multi-role institutional software request covering attendance, results, fees, and notices with several unspecified technical and security decisions.",
+      "request": "We need a good college management system for our engineering institute to replace manual registers. Teachers should mark daily student attendance, upload internal marks, and share announcements. Students must log in to check attendance, exam results, timetables, and download notices. Parents should also get updates somehow. The principal needs a dashboard with simple reports and analytics. It should handle fee records securely and launch before the next semester, with a reasonable budget."
+    },
+    {
+      "id": "lms",
+      "name": "Online Learning Platform",
+      "category": "EdTech / Web & Mobile Platform",
+      "short_description": "An online course marketplace request mentioning videos, quizzes, certificates, and payments, plus several vague and missing requirements.",
+      "request": "Create an advanced online learning platform similar to popular course websites. Instructors should upload video lectures, PDF notes, and quizzes. Students should register, enroll in free or paid courses, track progress, and earn digital certificates after completing a course. Include ratings, reviews, and a clean modern design that feels very professional. We want to launch an MVP in about 8 weeks with an initial budget of Rs. 1,20,000. Contact details: learningteam@example.edu."
+    }
+  ]
+}

@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRIEFREADY — Smart Project Brief Generator</title>
+  <style>
+    :root {
+      --bg-deep: #060a14;
+      --bg-navy: #0b1224;
+      --bg-card: rgba(15, 23, 46, 0.78);
+      --bg-card-hover: rgba(21, 32, 62, 0.9);
+      --border: rgba(129, 140, 248, 0.25);
+      --blue: #3b82f6;
+      --indigo: #6366f1;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --cyan: #38bdf8;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(59,130,246,0.22), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 95% 0%, rgba(139,92,246,0.22), transparent 55%),
+        linear-gradient(160deg, #060a14 0%, #0b1224 55%, #0f1535 100%);
+      min-height: 100vh;
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    aside {
+      background: rgba(8, 13, 28, 0.94);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 46, 0.9);
+      border: 1px solid rgba(129,140,248,0.35);
+    }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 16px; color: #fff;
+      box-shadow: 0 6px 18px rgba(99,102,241,0.45);
+      flex-shrink: 0;
+    }
+    .brand-name { font-size: 18px; font-weight: 800; letter-spacing: 0.05em; }
+    .brand-name span { color: #a78bfa; }
+    .brand-tag { font-size: 11px; color: #bfdbfe; }
+    .nav-btn {
+      width: 100%; text-align: left;
+      background: rgba(30,41,75,0.35);
+      border: 1px solid transparent;
+      color: var(--text-2);
+      padding: 10px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 14px; font-weight: 500;
+      transition: all 0.18s ease;
+    }
+    .nav-btn:hover { background: rgba(99,102,241,0.18); color: #fff; transform: translateX(2px); }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(59,130,246,0.34), rgba(139,92,246,0.34));
+      border-color: rgba(129,140,248,0.65);
+      color: #fff; font-weight: 600;
+    }
+    .side-box {
+      background: rgba(15,23,46,0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .side-box b { color: #c4b5fd; }
+    .side-stat { display: flex; justify-content: space-between; margin-top: 6px; color: var(--text-2); }
+    main {
+      padding: 28px 34px 48px;
+      max-width: 1180px;
+      width: 100%;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .hero {
+      padding: 32px 28px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 86% 20%, rgba(139,92,246,0.3), transparent 48%),
+        radial-gradient(circle at 12% 85%, rgba(59,130,246,0.24), transparent 50%),
+        rgba(13,21,44,0.82);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 36px rgba(2,6,23,0.45);
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; color: #c4b5fd;
+      background: rgba(99,102,241,0.2); border: 1px solid rgba(139,92,246,0.4);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px; font-size: 32px; font-weight: 800; line-height: 1.15;
+      background: linear-gradient(90deg, #fff, #bfdbfe 55%, #ddd6fe);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    h2 { margin: 22px 0 10px; font-size: 19px; font-weight: 700; color: #f8fafc; }
+    h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #f8fafc; }
+    p.sub { color: var(--text-2); line-height: 1.6; margin: 0 0 14px; font-size: 15px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill {
+      font-size: 12px; color: var(--text-2);
+      background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.2);
+      padding: 4px 11px; border-radius: 999px;
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(2,6,23,0.32);
+    }
+    .card-confirmed { border-left: 4px solid var(--green); }
+    .card-vague { border-left: 4px solid var(--amber); }
+    .card-missing { border-left: 4px solid var(--rose); }
+    .card-decision { border-left: 4px solid var(--violet); }
+    .card-info { border-left: 4px solid var(--cyan); }
+    .metric {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .metric-val { font-size: 26px; font-weight: 800; margin-top: 3px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid rgba(129,140,248,0.38);
+      background: rgba(23,35,68,0.88); color: #f8fafc;
+      transition: all 0.16s ease; text-decoration: none;
+    }
+    .btn:hover { background: rgba(45,58,110,0.95); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(95deg, #2563eb, #6366f1 55%, #7c3aed);
+      border-color: rgba(191,219,254,0.38);
+      box-shadow: 0 6px 20px rgba(79,70,229,0.42);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-danger { border-color: rgba(244,63,94,0.45); color: #fda4af; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    input[type="text"], textarea, select {
+      width: 100%; background: rgba(9,15,32,0.88);
+      border: 1px solid rgba(129,140,248,0.3); border-radius: 10px;
+      color: #f8fafc; padding: 9px 11px; font-size: 13.5px; font-family: inherit;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,0.25);
+    }
+    label.field-lbl { display: block; font-size: 12px; color: var(--text-2); font-weight: 600; margin-bottom: 5px; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 2px 9px; border-radius: 999px;
+    }
+    .b-confirmed { color: #6ee7b7; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.42); }
+    .b-vague { color: #fcd34d; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.42); }
+    .b-missing { color: #fda4af; background: rgba(244,63,94,0.16); border: 1px solid rgba(244,63,94,0.42); }
+    .b-decision { color: #ddd6fe; background: rgba(167,139,250,0.16); border: 1px solid rgba(167,139,250,0.42); }
+    .b-info { color: #7dd3fc; background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4); }
+    mark.vague-chip {
+      background: rgba(245,158,11,0.26); color: #fde68a;
+      border: 1px solid rgba(245,158,11,0.58);
+      padding: 1px 6px; border-radius: 6px; font-weight: 600;
+    }
+    .verbatim {
+      background: rgba(8,13,28,0.88); border: 1px solid rgba(99,102,241,0.3);
+      border-left: 4px solid #6366f1; border-radius: 12px;
+      padding: 13px 15px; line-height: 1.7; color: #e2e8f0;
+      white-space: pre-wrap; word-wrap: break-word; font-size: 14px;
+    }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      background: rgba(11,18,36,0.78); border: 1px solid rgba(148,163,184,0.18);
+      padding: 6px; border-radius: 13px; margin: 14px 0;
+    }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active {
+      background: linear-gradient(95deg, rgba(59,130,246,0.34), rgba(139,92,246,0.34));
+      border-color: rgba(129,140,248,0.55); color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .progress-track {
+      width: 100%; height: 11px; border-radius: 999px;
+      background: rgba(30,41,59,0.9); overflow: hidden; margin: 8px 0;
+      border: 1px solid rgba(148,163,184,0.2);
+    }
+    .progress-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #6366f1 55%, #10b981);
+      transition: width 0.45s ease;
+    }
+    .notice {
+      background: rgba(120,53,15,0.26); border: 1px solid rgba(245,158,11,0.4);
+      border-radius: 11px; padding: 10px 13px; font-size: 12.5px; color: #fde68a; margin: 10px 0;
+    }
+    .info-bar {
+      background: rgba(30,58,138,0.25); border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 11px; padding: 10px 13px; font-size: 12.5px; color: #bae6fd; margin: 10px 0;
+    }
+    .empty {
+      text-align: center; padding: 28px 18px; color: var(--muted);
+      border: 1px dashed rgba(129,140,248,0.38); border-radius: 14px;
+      background: rgba(15,23,46,0.45);
+    }
+    .item-row {
+      display: grid; grid-template-columns: 1fr 145px 38px; gap: 8px;
+      align-items: center; margin-top: 8px;
+    }
+    .deliv-row {
+      display: grid; grid-template-columns: 28px 1fr 165px 38px; gap: 8px;
+      align-items: center; margin: 8px 0 2px;
+    }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 9999;
+      background: #065f46; color: #ecfdf5; border: 1px solid #10b981;
+      padding: 10px 16px; border-radius: 11px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45); display: none;
+    }
+    footer {
+      margin-top: 32px; padding-top: 12px;
+      border-top: 1px solid rgba(148,163,184,0.16);
+      font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      aside { border-right: none; border-bottom: 1px solid var(--border); }
+      .grid-4, .grid-5 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      main { padding: 20px 16px 36px; }
+    }
+    @media (max-width: 560px) {
+      h1 { font-size: 24px; }
+      .item-row, .deliv-row { grid-template-columns: 1fr; }
+      .grid-4, .grid-5 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">BR</div>
+      <div>
+        <div class="brand-name">BRIEF<span>READY</span></div>
+        <div class="brand-tag">Smart Briefs. Clear Directions.</div>
+      </div>
+    </div>
+    <button class="nav-btn active" data-page="home">🏠 Home</button>
+    <button class="nav-btn" data-page="create">✨ Create Brief</button>
+    <button class="nav-btn" data-page="saved">🗂️ My Projects</button>
+    <button class="nav-btn" data-page="samples">📚 Sample Projects</button>
+    <button class="nav-btn" data-page="about">💡 About BriefReady</button>
+
+    <div class="side-box">
+      <b>Workspace Status</b>
+      <div class="side-stat"><span>Saved in Browser</span><b id="statTotal" style="color:#93c5fd;">0</b></div>
+      <div class="side-stat"><span>Approved</span><b id="statApproved" style="color:#6ee7b7;">0</b></div>
+    </div>
+    <div class="side-box">
+      <b>Direct-Run Mode</b><br/>
+      Runs 100% locally in your browser with deterministic rule-based JS logic (zero API keys, no LLM claims, no login).<br/><br/>
+      For full BriefReady AI SaaS (Auth, Admin MFA, SQLite, Sharing, Chat, PDF/DOCX):
+      <a href="http://localhost:8000" target="_blank" style="color:#7dd3fc;">http://localhost:8000</a>
+    </div>
+  </aside>
+
+  <main>
+    <!-- HOME -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <div class="eyebrow">⚡ CodeOfDuty Hackathon • Round 2: The Build</div>
+        <h1>BRIEFREADY — Smart Project Brief Generator</h1>
+        <p class="sub">
+          <b>"Smart Briefs. Clear Directions."</b><br/>
+          Convert vague, incomplete client requests into clear, structured, editable, and approval-ready project briefs —
+          strictly separating confirmed facts from assumptions without inventing missing information.
+        </p>
+        <div class="row-actions">
+          <button class="btn btn-primary" onclick="goPage('create')">🚀 Start Creating Brief</button>
+          <button class="btn" onclick="goPage('samples')">📚 Try Sample Projects</button>
+          <a class="btn" href="http://localhost:8000" target="_blank">🧠 Open BriefReady AI (Full SaaS)</a>
+        </div>
+        <div class="pills">
+          <span class="pill">✅ Zero Paid APIs</span>
+          <span class="pill">🛡️ Human Review Gate</span>
+          <span class="pill">🔍 Sentence Traceability</span>
+          <span class="pill">⚠️ Vague-Word Highlights</span>
+          <span class="pill">🔓 No Login Required</span>
+        </div>
+      </div>
+
+      <h2>Why Teams Use BriefReady</h2>
+      <div class="grid-4">
+        <div class="card"><h3>🎯 Facts vs. Assumptions</h3><p class="sub" style="font-size:13px;margin:0;">Every confirmed requirement links to its original sentence. Unknown details are marked <b>"To be confirmed"</b>.</p></div>
+        <div class="card"><h3>⚠️ Vague Word Detection</h3><p class="sub" style="font-size:13px;margin:0;">Highlights subjective words like <i>modern</i>, <i>quickly</i>, <i>attractive</i>, and <i>easy to use</i> inline.</p></div>
+        <div class="card"><h3>☑️ Editable Deliverables</h3><p class="sub" style="font-size:13px;margin:0;">Check off, rename, add, or remove checklist tasks and keep optional items honest.</p></div>
+        <div class="card"><h3>📋 Copy & Download</h3><p class="sub" style="font-size:13px;margin:0;">Copy the complete brief or any individual section, or download a clean TXT brief anytime.</p></div>
+      </div>
+
+      <h2>Quick Live Demo</h2>
+      <div class="card card-info">
+        <p class="sub" style="font-size:13.5px;margin-bottom:8px;">Sample vague request (click to load straight into <b>Create Brief</b>):</p>
+        <div class="verbatim">"Build a <mark class="vague-chip">modern</mark> website <mark class="vague-chip">quickly</mark> for my business. Customers should see products and purchase them online. Make it <mark class="vague-chip">attractive</mark> and <mark class="vague-chip">easy to use</mark>."</div>
+        <div class="row-actions">
+          <button class="btn btn-primary" onclick="loadSample('ecommerce', true)">✨ Analyze This Demo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREATE BRIEF -->
+    <section id="page-create" class="page">
+      <h1>Create New Brief</h1>
+      <p class="sub">Paste any raw client project request below to generate a structured, editable, traceable brief.</p>
+
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-lbl" for="projName">Project Name (optional)</label>
+            <input type="text" id="projName" placeholder="e.g., Retail Business E-commerce Website" />
+          </div>
+          <div>
+            <label class="field-lbl" for="projCat">Project Category (optional)</label>
+            <select id="projCat">
+              <option value="">— Auto-detect / Optional —</option>
+              <option>E-commerce / Web Application</option>
+              <option>Education / ERP Software</option>
+              <option>EdTech / Web &amp; Mobile Platform</option>
+              <option>Business Website / Portfolio</option>
+              <option>SaaS / Web Platform</option>
+              <option>Mobile Application (Android/iOS)</option>
+              <option>Backend API / Automation Tool</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <label class="field-lbl" for="reqInput">Paste Project Request *</label>
+        <textarea id="reqInput" rows="5" placeholder="Example: Build a modern website quickly for my business. Customers should see products and purchase them online. Make it attractive and easy to use."></textarea>
+        <div class="row-actions">
+          <button class="btn btn-primary" onclick="runAnalysis()">🔍 Analyze Requirements</button>
+          <button class="btn" onclick="clearForm()">🧹 Clear</button>
+          <select id="samplePicker" style="width:auto;min-width:210px;">
+            <option value="ecommerce">Sample: E-commerce Website</option>
+            <option value="college_mgmt">Sample: College Management System</option>
+            <option value="lms">Sample: Online Learning Platform</option>
+          </select>
+          <button class="btn" onclick="loadSample(document.getElementById('samplePicker').value, false)">⚡ Load Sample</button>
+        </div>
+        <div id="inputError" class="notice" style="display:none;"></div>
+      </div>
+
+      <div id="briefWorkspace" style="display:none;">
+        <div class="grid-5" id="kpiStrip"></div>
+
+        <div class="tabs" id="briefTabs">
+          <button class="tab-btn active" data-tab="overview">📊 Overview &amp; Summary</button>
+          <button class="tab-btn" data-tab="confirmed">✅ Confirmed (<span id="cntConf">0</span>)</button>
+          <button class="tab-btn" data-tab="vague">⚠️ Vague (<span id="cntVag">0</span>)</button>
+          <button class="tab-btn" data-tab="missing">❓ Missing &amp; Decisions (<span id="cntMiss">0</span>)</button>
+          <button class="tab-btn" data-tab="original">📜 Original Request</button>
+          <button class="tab-btn" data-tab="deliverables">☑️ Deliverables (<span id="cntDel">0</span>)</button>
+          <button class="tab-btn" data-tab="questions">💬 Questions (<span id="cntQ">0</span>)</button>
+          <button class="tab-btn" data-tab="export">🚀 Approve &amp; Export</button>
+        </div>
+
+        <div id="tab-overview" class="tab-panel active"></div>
+        <div id="tab-confirmed" class="tab-panel"></div>
+        <div id="tab-vague" class="tab-panel"></div>
+        <div id="tab-missing" class="tab-panel"></div>
+        <div id="tab-original" class="tab-panel"></div>
+        <div id="tab-deliverables" class="tab-panel"></div>
+        <div id="tab-questions" class="tab-panel"></div>
+        <div id="tab-export" class="tab-panel"></div>
+      </div>
+
+      <div id="emptyState" class="empty" style="margin-top:16px;">
+        <div style="font-size:32px;margin-bottom:6px;">📋</div>
+        <b style="color:#e2e8f0;">Ready to Analyze Your Project Request</b><br/>
+        <span style="font-size:13px;">Paste a project description above (or click <b>Load Sample</b>) and click <b>Analyze Requirements</b>.</span>
+      </div>
+    </section>
+
+    <!-- SAVED PROJECTS -->
+    <section id="page-saved" class="page">
+      <h1>My Projects</h1>
+      <p class="sub">Saved briefs stored locally in your browser (<code>localStorage</code>). Full SQLite history is available in the Streamlit app.</p>
+      <div class="row-actions" style="margin-bottom:14px;">
+        <input type="text" id="searchSaved" placeholder="Search saved projects..." style="max-width:360px;" oninput="renderSaved()" />
+        <button class="btn btn-primary" onclick="goPage('create')">➕ New Brief</button>
+      </div>
+      <div id="savedList"></div>
+    </section>
+
+    <!-- SAMPLES -->
+    <section id="page-samples" class="page">
+      <h1>Sample Projects</h1>
+      <p class="sub">Load any realistic sample request directly into Create Brief to test BriefReady immediately.</p>
+      <div id="samplesContainer"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="page-about" class="page">
+      <h1>About BriefReady</h1>
+      <p class="sub">Built by Team Code Warrior for CodeOfDuty Hackathon — Round 2: The Build.</p>
+      <div class="grid-2">
+        <div class="card card-missing"><h3>🚨 The Problem</h3><p class="sub" style="font-size:13.5px;margin:0;">Clients often use vague language like <i>"modern, attractive, quickly"</i>. This causes misunderstandings, scope creep, and costly rework.</p></div>
+        <div class="card card-confirmed"><h3>💡 Our Solution</h3><p class="sub" style="font-size:13.5px;margin:0;">Separates confirmed facts from vague wording, marks unknowns as <b>"To be confirmed"</b>, generates prioritized questions, and requires human approval.</p></div>
+      </div>
+      <div class="card">
+        <h3>👥 Team Code Warrior</h3>
+        <p class="sub" style="font-size:13.5px;margin:0;">
+          <b>Team Leader:</b> Anshuka Fande &nbsp;|&nbsp; <b>Members:</b> Anshuka Fande, Tanuja Makde, Om Rakhade<br/>
+          <b>Engine Disclosure:</b> Deterministic rule-based analysis (zero paid APIs, no LLM claims).<br/>
+          <b>Full SaaS Stack:</b> Run <code>python -m uvicorn briefready_ai.main:app --host 127.0.0.1 --port 8000</code> (or legacy Streamlit: <code>streamlit run BriefReady/app.py</code>).
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <div><b>BRIEFREADY</b> — Smart Briefs. Clear Directions. | Team <b>Code Warrior</b></div>
+      <div>Direct-Run Single-File Edition • Rule-Based Engine (No LLM / No Paid APIs)</div>
+    </footer>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const SAMPLES = {
+  ecommerce: {
+    name: "E-commerce Website",
+    category: "E-commerce / Web Application",
+    desc: "A typical vague client request asking for a fast, modern online store without specifying budget, deadline, or payment gateway.",
+    text: "Build a modern website quickly for my business. Customers should see products and purchase them online. Make it attractive and easy to use. They should be able to search items, add products to a cart, and track their orders. I also want to update product prices and stock myself whenever needed. It should work nicely on mobile phones and load fast."
+  },
+  college_mgmt: {
+    name: "College Management System",
+    category: "Education / ERP Software",
+    desc: "A multi-role institutional software request covering attendance, marks, fees, and notices with pending technical decisions.",
+    text: "We need a good college management system for our engineering institute to replace manual registers. Teachers should mark daily student attendance, upload internal marks, and share announcements. Students must log in to check attendance, exam results, timetables, and download notices. Parents should also get updates somehow. The principal needs a dashboard with simple reports and analytics. It should handle fee records securely and launch before the next semester, with a reasonable budget."
+  },
+  lms: {
+    name: "Online Learning Platform",
+    category: "EdTech / Web & Mobile Platform",
+    desc: "An online course marketplace request with videos, quizzes, certificates, budget, and 8-week MVP deadline.",
+    text: "Create an advanced online learning platform similar to popular course websites. Instructors should upload video lectures, PDF notes, and quizzes. Students should register, enroll in free or paid courses, track progress, and earn digital certificates after completing a course. Include ratings, reviews, and a clean modern design that feels very professional. We want to launch an MVP in about 8 weeks with an initial budget of Rs. 1,20,000. Contact details: learningteam@example.edu."
+  }
+};
+
+const VAGUE_DICT = {
+  "modern": ["Design & UX", "Subjective design word without visual references.", "Share 2–3 reference sites, color palette, and layout style."],
+  "attractive": ["Design & UX", "Aesthetic preference cannot be objectively tested.", "Specify brand colors, typography, and visual references."],
+  "nice": ["Design & UX", "Generic adjective with no acceptance criteria.", "Define concrete visual/layout expectations."],
+  "clean": ["Design & UX", "Exact layout density and styling remain undefined.", "Confirm theme (dark/light), spacing, and navigation style."],
+  "professional": ["Design & UX", "Broad descriptor differing across industries.", "Provide brand logo, tone, and competitor references."],
+  "nicely": ["Design & UX", "Subjective qualifier without mobile test criteria.", "Specify target screen sizes and visual checks."],
+  "easy to use": ["Usability", "No target skill level or accessibility criteria stated.", "Define user group, key flows, and accessibility needs."],
+  "user-friendly": ["Usability", "Broad usability phrase without measurable goals.", "List primary tasks and mobile/desktop priority."],
+  "simple": ["Scope / Usability", "Ambiguous — could mean minimal UI or fewer features.", "List essential MVP features vs. exclusions."],
+  "quickly": ["Timeline", "No concrete calendar date or week count.", "Give a target launch date or duration in weeks."],
+  "fast": ["Performance / Timeline", "Could mean quick delivery OR fast page load.", "Specify delivery deadline and/or target load time (e.g., <2s)."],
+  "load fast": ["Performance", "No measurable page-load threshold defined.", "Specify target load time on mobile/desktop networks."],
+  "asap": ["Timeline", "Urgency term without a verifiable due date.", "Provide exact target date and MVP scope."],
+  "soon": ["Timeline", "Relative word with no measurable deadline.", "Replace with a concrete date or duration."],
+  "good": ["Quality", "Generic word with zero testable criteria.", "Define measurable quality standards and features."],
+  "advanced": ["Scope / Features", "Implies complex features without naming them.", "List the exact advanced modules required."],
+  "smart": ["Scope / Features", "Unclear if rule-based automation or AI/ML.", "Describe the exact automated behavior needed."],
+  "scalable": ["Architecture", "No expected user or data volume stated.", "Estimate launch and 12-month user/record counts."],
+  "securely": ["Security", "Security controls are not specified.", "Specify auth, RBAC, encryption, backups, compliance."],
+  "secure": ["Security", "Security standard is unspecified.", "Define SSL, auth method, permissions, and privacy needs."],
+  "reasonable budget": ["Budget", "No numeric budget range or currency.", "Provide an approximate budget range and currency."],
+  "affordable": ["Budget", "Relative pricing word without cost cap.", "State a concrete budget limit."],
+  "similar to": ["Scope / Reference", "Leaves exact feature parity undefined.", "List which features from the reference are required."],
+  "somehow": ["Scope / Integration", "Delivery channel/workflow is undecided.", "Choose exact channel (email, SMS, WhatsApp, portal)."],
+  "maybe": ["Decision Pending", "Tentative wording — not confirmed scope.", "Confirm Yes/No for Phase 1."],
+  "probably": ["Decision Pending", "Uncertain requirement pending confirmation.", "Decide whether to include or defer."],
+  "possibly": ["Decision Pending", "Tentative feature pending decision.", "Confirm inclusion priority and budget impact."],
+  "etc": ["Scope", "Open-ended phrasing hides unquoted work.", "Replace with an explicit complete list."]
+};
+
+const KW_DICT = {
+  "Platform": ["website","web app","web application","portal","platform","mobile app","android","ios","desktop app","saas","api","backend","cli","script","bot"],
+  "Domain": ["e-commerce","ecommerce","online store","shop","marketplace","business","college","school","university","institute","education","learning","lms","hospital","clinic","restaurant","booking","inventory","crm","erp","library","event"],
+  "Core Features": ["products","search","filter","cart","checkout","orders","track","purchase","buy","sell","reviews","ratings","stock","prices","attendance","marks","exam","results","timetable","notices","announcements","fees","video","lectures","pdf","notes","quizzes","certificates","courses","enroll","progress","dashboard","reports","analytics","upload","download","notifications","updates","email","sms","whatsapp","invoice","billing"],
+  "User Roles & Auth": ["admin","admin panel","customer","customers","user","users","student","students","teacher","teachers","instructor","instructors","parent","parents","principal","staff","employee","login","log in","register","sign up","authentication","role","roles","rbac"],
+  "Payments": ["payment","payments","paid","payment gateway","razorpay","stripe","paypal","upi","purchase","checkout","fee","fees"],
+  "Technical Stack": ["python","django","flask","fastapi","streamlit","react","node","php","laravel","flutter","sqlite","mysql","postgresql","mongodb","firebase"]
+};
+
+const STORE_KEY = "briefready_direct_projects_v1";
+let currentBrief = null;
+let currentSavedId = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._t);
+  window._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function goPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + name).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+  if (name === "saved") renderSaved();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => goPage(btn.dataset.page)));
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+function splitSentences(text) {
+  let s = text.replace(/\r\n/g,"\n").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"');
+  const abbrevs = ["e.g.","i.e.","etc.","vs.","Mr.","Mrs.","Ms.","Dr.","Prof.","Rs.","No.","St."];
+  const map = {};
+  abbrevs.forEach((a, i) => {
+    const re = new RegExp("\\b" + a.replace(".","\\."), "gi");
+    const tok = "__AB" + i + "__";
+    s = s.replace(re, m => { map[tok] = m; return tok; });
+  });
+  return s.split(/(?<=[.!?])\s+|\n+/).map(p => {
+    let out = p.trim();
+    Object.keys(map).forEach(k => out = out.replace(new RegExp(k,"g"), map[k]));
+    return out;
+  }).filter(p => /[A-Za-z0-9]/.test(p));
+}
+
+function matchKeywords(lower) {
+  const res = {};
+  for (const [cat, list] of Object.entries(KW_DICT)) {
+    const found = list.filter(t => new RegExp("\\b" + t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\b","i").test(lower));
+    if (found.length) res[cat] = found;
+  }
+  return res;
+}
+
+function analyzeText(text, name, cat) {
+  const lower = text.toLowerCase();
+  const sents = splitSentences(text);
+  const kws = matchKeywords(lower);
+
+  // Regex facts
+  const budgets = [];
+  [/\b(?:rs\.?|inr|₹)\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:k|lakh|lakhs|cr))?/gi, /(?:\$|usd|€|eur|£)\s*\d[\d,]*(?:\.\d+)?(?:\s*k)?/gi, /\b\d[\d,]*\s*(?:k|lakh)?\s*(?:inr|usd|eur|rupees|dollars)\b/gi].forEach(re => {
+    (text.match(re) || []).forEach(m => { if (!budgets.some(x => x.toLowerCase() === m.toLowerCase())) budgets.push(m.trim()); });
+  });
+  const deadlines = [];
+  [/\b\d{4}-\d{2}-\d{2}\b/g, /\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/g, /\b(?:in|within|about|around)?\s*\d+\s*(?:days?|weeks?|months?|years?)\b/gi, /\b(?:by|before)\s+(?:next\s+)?(?:monday|friday|week|month|semester|year)\b/gi].forEach(re => {
+    (text.match(re) || []).forEach(m => { if (!deadlines.some(x => x.toLowerCase() === m.toLowerCase())) deadlines.push(m.trim()); });
+  });
+
+  // Confirmed requirements
+  const allKw = Object.values(KW_DICT).flat();
+  const reqCue = /\b(should|must|need|needs|want|wants|require|build|create|develop|include|allow|track|upload|download|manage|purchase|buy|sell|register|log\s*in|search|update|dashboard|report|launch)\b/i;
+  const vagueOnly = /(make it (attractive|modern|nice|clean|simple|easy|good)|easy to use)/i;
+  const tentative = /\b(maybe|probably|possibly|might|somehow)\b/i;
+
+  const confirmed = [];
+  const seenSent = new Set();
+  sents.forEach(s => {
+    const sl = s.toLowerCase();
+    const norm = sl.replace(/[^\w\s]/g,"").replace(/\s+/g," ").trim();
+    if (seenSent.has(norm) || s.length < 8 || tentative.test(s)) return;
+    const hitKw = allKw.filter(t => new RegExp("\\b" + t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\b","i").test(sl));
+    if (vagueOnly.test(s) && hitKw.length < 2) return;
+    if ((reqCue.test(s) && hitKw.length >= 1) || hitKw.length >= 2) {
+      seenSent.add(norm);
+      let c = "Core Feature";
+      if (/payment|purchase|cart|fee|stripe|razorpay|upi/i.test(s)) c = "Payment & Commerce";
+      else if (/login|log in|register|role|admin/i.test(s)) c = "User Roles & Auth";
+      else if (/budget|rs\.|inr|₹|\$|weeks|months|semester|launch/i.test(s)) c = "Timeline & Budget";
+      else if (/dashboard|report|analytics/i.test(s)) c = "Reporting & Analytics";
+      else if (/website|mobile|portal|platform|app/i.test(s)) c = "Platform & Delivery";
+      confirmed.push({ id: `REQ-${String(confirmed.length+1).padStart(3,"0")}`, requirement: s.replace(/\.$/,""), original_sentence: s, category: c, status: "Confirmed" });
+    }
+  });
+
+  // Vague statements (longest phrases first)
+  const orderedTerms = Object.keys(VAGUE_DICT).sort((a,b) => b.length - a.length);
+  const vague = [];
+  const vagueTermsFound = [];
+  sents.forEach(s => {
+    const sl = s.toLowerCase();
+    const used = [];
+    orderedTerms.forEach(term => {
+      const re = new RegExp("\\b" + term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\b","gi");
+      let m;
+      while ((m = re.exec(sl)) !== null) {
+        const a = m.index, b = m.index + m[0].length;
+        if (used.some(([u,v]) => a < v && b > u)) continue;
+        used.push([a,b]);
+        const [vc, reason, clr] = VAGUE_DICT[term];
+        vague.push({ id: `VAG-${String(vague.length+1).padStart(3,"0")}`, term: s.slice(a,b), key: term, original_wording: s, category: vc, reason, clarification_needed: clr });
+        if (!vagueTermsFound.includes(term)) vagueTermsFound.push(term);
+      }
+    });
+  });
+
+  // Missing info (context-aware)
+  const isNonUi = kws["Platform"] && kws["Platform"].some(p => ["api","cli","script","backend"].includes(p)) && !/website|web app|mobile|portal|ui|design|dashboard/i.test(lower);
+  const missing = [];
+  const addMiss = (category, importance, reason) => missing.push({ id:`MIS-${String(missing.length+1).padStart(3,"0")}`, category, importance, reason, status:"To be confirmed" });
+  if (!budgets.length) addMiss("Budget", "High", "No numeric budget, range, or currency is stated.");
+  if (!deadlines.length) addMiss("Deadline / Timeline", "High", "No concrete date or duration is stated. Words like 'quickly' are not deadlines.");
+  if (!/\b(customer|student|teacher|parent|principal|user|buyer|seller|employee|patient|doctor|business)\b/i.test(lower)) addMiss("Target Audience", "High", "Primary target users are not clearly defined.");
+  if (!kws["Platform"]) addMiss("Platform", "High", "Target platform (Web, Android, iOS, Desktop, API) is unspecified.");
+  if (!isNonUi && !/home page|about|contact|checkout|dashboard|pages|screens|timetable/i.test(lower)) addMiss("Required Pages / Screens", "Medium", "Exact pages or screens are not listed.");
+  if (!isNonUi && !/color|colour|logo|brand|figma|dark mode|light mode|minimal/i.test(lower)) addMiss("Design Preferences", "Medium", "No brand guidelines, colors, or design references provided.");
+  if (!kws["Technical Stack"]) addMiss("Technical Requirements", "Medium", "Preferred tech stack, database, or hosting not specified.");
+  if ((kws["Payments"] || kws["User Roles & Auth"]) && !/ssl|https|encryption|2fa|otp|rbac|backup/i.test(lower)) addMiss("Security Requirements", "High", "Handles accounts/payments/records without concrete security controls.");
+
+  // Decisions
+  const decisions = [];
+  const addDec = (category, decision, impact) => decisions.push({ id:`DEC-${String(decisions.length+1).padStart(3,"0")}`, category, decision, impact, status:"To be confirmed" });
+  if (kws["Payments"] && !/razorpay|stripe|paypal/i.test(lower)) addDec("Payment & Commerce", "Which payment gateway and payment methods (UPI, cards, COD, etc.) should be used?", "High");
+  if (/product|price|stock|update|upload|manage|course|notice/i.test(lower) && !/admin panel|admin dashboard/i.test(lower)) addDec("Admin & Operations", "Should the project include a dedicated admin panel?", "High");
+  if (!kws["Platform"]) addDec("Platform", "Which platform(s) should be supported in version 1?", "High");
+  if (kws["User Roles & Auth"] && !/otp|sso|oauth|google login/i.test(lower)) addDec("User Roles & Auth", "Which user roles and authentication method are required?", "High");
+  if (!budgets.length) addDec("Budget", "What is the approved development budget and ongoing hosting limit?", "High");
+  if (!deadlines.length) addDec("Timeline", "What is the target completion date / MVP launch milestone?", "High");
+
+  // Deliverables
+  const deliverables = [];
+  const addDel = (task, status, reference) => deliverables.push({ id:`DEL-${String(deliverables.length+1).padStart(3,"0")}`, task, status, reference, checked:false });
+  if (!isNonUi) addDel("Responsive Website / Application Frontend", kws["Platform"] ? "Confirmed Scope" : "To be confirmed", "Derived from requested platform");
+  if (kws["Payments"] || kws["User Roles & Auth"] || /manage|track|order|attendance|course|upload/i.test(lower)) addDel("Backend Logic / API & Database Storage", "To be confirmed", "Specific tech stack and DB engine to be confirmed");
+  if (kws["User Roles & Auth"]) addDel("User Authentication & Role Permissions", /login|log in|register/i.test(lower) ? "Confirmed Scope" : "To be confirmed", "Confirm auth method and roles");
+  if (kws["Payments"]) addDel("Payment Gateway Integration", "To be confirmed", "Payment provider not yet selected");
+  addDel("Quality Assurance & Testing", "Suggested Standard", "Recommended practice — confirm scope");
+  addDel("Documentation & Deployment Handover", "Suggested Standard", "Confirm hosting and format");
+
+  // Questions (deduplicated + prioritized)
+  const qMap = {
+    "Budget": ["What is your expected total budget range (and currency)?", "High"],
+    "Deadline / Timeline": ["What is your expected completion deadline or MVP target?", "High"],
+    "Target Audience": ["Who are the primary users/target audience?", "High"],
+    "Platform": ["Which platform(s) should be supported first?", "High"],
+    "Required Pages / Screens": ["Which specific pages or screens are required?", "Medium"],
+    "Design Preferences": ["Do you have brand colors, logo, or 2–3 reference sites?", "Medium"],
+    "Technical Requirements": ["Are there preferred technologies, databases, or hosting providers?", "Medium"],
+    "Security Requirements": ["What authentication, privacy, and backup requirements apply?", "High"]
+  };
+  const questions = [];
+  const seenQ = new Set();
+  const pushQ = (question, priority, category, source) => {
+    const key = question.toLowerCase().replace(/[^\w\s]/g,"").trim();
+    if (seenQ.has(key)) return;
+    seenQ.add(key);
+    questions.push({ id:`Q-${String(questions.length+1).padStart(3,"0")}`, question, priority, category, source });
+  };
+  missing.forEach(m => { if (qMap[m.category]) pushQ(qMap[m.category][0], qMap[m.category][1], m.category, m.id); });
+  decisions.forEach(d => { if (!["Budget","Timeline","Platform"].includes(d.category)) pushQ(d.decision, d.impact, d.category, d.id); });
+  if (vagueTermsFound.some(t => ["modern","attractive","nice","clean","professional"].includes(t))) {
+    pushQ("Can you share concrete visual references or style guidelines for the requested look and feel?", "Medium", "Design & UX", "Vague wording");
+  }
+  if (vagueTermsFound.some(t => ["easy to use","user-friendly","simple"].includes(t))) {
+    pushQ("What makes the product 'easy to use' for your specific users (mobile priority, key tasks, accessibility)?", "Low", "Usability", "Vague wording");
+  }
+
+  const wordCount = (text.match(/\b\w+\b/g) || []).length;
+  let score = 0;
+  if (wordCount >= 15) score += 12;
+  if (confirmed.length >= 2) score += 20;
+  if (kws["Platform"]) score += 12;
+  if (budgets.length) score += 15;
+  if (deadlines.length) score += 15;
+  if (kws["Technical Stack"]) score += 10;
+  if (vague.length <= 2) score += 8;
+  if (missing.length <= 3) score += 8;
+  score = Math.min(100, score);
+
+  const budgetStr = budgets.length ? budgets.join(", ") : "To be confirmed";
+  const deadlineStr = deadlines.length ? deadlines.join(", ") : "To be confirmed";
+  const platformStr = kws["Platform"] ? kws["Platform"].slice(0,3).join(", ") : "To be confirmed";
+
+  return {
+    project_name: (name || "").trim() || "Untitled Project Brief",
+    project_category: (cat || "").trim() || (kws["Domain"] ? kws["Domain"][0] : "To be confirmed"),
+    original_request: text,
+    approval_status: "Draft",
+    analyzed_at: new Date().toLocaleString(),
+    completeness: { score, band: score >= 75 ? "Detailed Request" : (score >= 45 ? "Partially Specified" : "Needs Clarification") },
+    summary: {
+      what_client_wants: `The client wants to build "${(name||"").trim() || "a software project"}" (${platformStr}).`,
+      main_objective: confirmed[0] ? `Primary stated goal: ${confirmed[0].requirement}.` : "Primary objective requires clarification — To be confirmed.",
+      expected_outcome: kws["Core Features"] ? `Support stated capabilities including ${kws["Core Features"].slice(0,6).join(", ")}.` : "To be confirmed with client.",
+      confirmed_scope: `${confirmed.length} explicit requirement(s). Budget: ${budgetStr}. Deadline: ${deadlineStr}.`,
+      awaiting_confirmation: `${missing.length} missing detail(s), ${vague.length} vague term(s), ${decisions.length} decision(s) — To be confirmed.`,
+      budget: budgetStr,
+      deadline: deadlineStr,
+      platform: platformStr
+    },
+    confirmed_requirements: confirmed,
+    vague_statements: vague,
+    vague_terms_found: vagueTermsFound,
+    missing_information: missing,
+    decisions_required: decisions,
+    deliverables,
+    client_questions: questions
+  };
+}
+
+function highlightVague(text, terms) {
+  let html = esc(text);
+  if (!terms.length) return html;
+  const sorted = [...new Set(terms)].sort((a,b) => b.length - a.length).map(t => esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  const re = new RegExp("\\b(" + sorted.join("|") + ")\\b", "gi");
+  return html.replace(re, '<mark class="vague-chip">$1</mark>');
+}
+
+function loadSample(id, goCreate) {
+  const s = SAMPLES[id];
+  if (!s) return;
+  document.getElementById("projName").value = s.name;
+  document.getElementById("projCat").value = s.category;
+  document.getElementById("reqInput").value = s.text;
+  currentSavedId = null;
+  if (goCreate) { goPage("create"); runAnalysis(); }
+  else toast(`Loaded sample: ${s.name}`);
+}
+
+function clearForm() {
+  document.getElementById("projName").value = "";
+  document.getElementById("projCat").value = "";
+  document.getElementById("reqInput").value = "";
+  document.getElementById("inputError").style.display = "none";
+  currentBrief = null; currentSavedId = null;
+  document.getElementById("briefWorkspace").style.display = "none";
+  document.getElementById("emptyState").style.display = "block";
+}
+
+function runAnalysis() {
+  const text = document.getElementById("reqInput").value;
+  const errEl = document.getElementById("inputError");
+  if (!text.trim() || text.trim().split(/\s+/).length < 3 || !/[A-Za-z0-9]/.test(text)) {
+    errEl.textContent = "Please enter at least 3 meaningful words describing the project request.";
+    errEl.style.display = "block";
+    return;
+  }
+  errEl.style.display = "none";
+  currentBrief = analyzeText(text, document.getElementById("projName").value, document.getElementById("projCat").value);
+  currentSavedId = null;
+  document.getElementById("emptyState").style.display = "none";
+  document.getElementById("briefWorkspace").style.display = "block";
+  renderBrief();
+  toast("Analysis complete! Review every section before approving.");
+}
+
+function renderBrief() {
+  const b = currentBrief;
+  if (!b) return;
+  document.getElementById("cntConf").textContent = b.confirmed_requirements.length;
+  document.getElementById("cntVag").textContent = b.vague_statements.length;
+  document.getElementById("cntMiss").textContent = b.missing_information.length + b.decisions_required.length;
+  document.getElementById("cntDel").textContent = b.deliverables.length;
+  document.getElementById("cntQ").textContent = b.client_questions.length;
+
+  document.getElementById("kpiStrip").innerHTML = `
+    <div class="metric"><div class="metric-label">Confirmed</div><div class="metric-val" style="color:#6ee7b7">${b.confirmed_requirements.length}</div></div>
+    <div class="metric"><div class="metric-label">Vague Terms</div><div class="metric-val" style="color:#fcd34d">${b.vague_statements.length}</div></div>
+    <div class="metric"><div class="metric-label">Missing Info</div><div class="metric-val" style="color:#fda4af">${b.missing_information.length}</div></div>
+    <div class="metric"><div class="metric-label">Decisions Open</div><div class="metric-val" style="color:#c4b5fd">${b.decisions_required.length}</div></div>
+    <div class="metric"><div class="metric-label">Questions</div><div class="metric-val" style="color:#7dd3fc">${b.client_questions.length}</div></div>
+  `;
+
+  // Overview
+  document.getElementById("tab-overview").innerHTML = `
+    <div class="card card-info">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <h3>📊 Project Information Completeness</h3>
+        <span class="badge b-info">${b.completeness.score}% — ${esc(b.completeness.band)}</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${b.completeness.score}%"></div></div>
+      <div style="font-size:12px;color:var(--muted);">Note: Measures presence of requested project information in the text — NOT guaranteed project readiness.</div>
+    </div>
+    <div class="card">
+      <h3>H. Project Summary (Editable)</h3>
+      <div class="grid-2" style="margin-top:8px;">
+        <div><label class="field-lbl">What the Client Wants</label><textarea rows="2" onchange="currentBrief.summary.what_client_wants=this.value">${esc(b.summary.what_client_wants)}</textarea></div>
+        <div><label class="field-lbl">Main Objective</label><textarea rows="2" onchange="currentBrief.summary.main_objective=this.value">${esc(b.summary.main_objective)}</textarea></div>
+        <div><label class="field-lbl">Budget</label><input type="text" value="${esc(b.summary.budget)}" onchange="currentBrief.summary.budget=this.value" /></div>
+        <div><label class="field-lbl">Deadline</label><input type="text" value="${esc(b.summary.deadline)}" onchange="currentBrief.summary.deadline=this.value" /></div>
+      </div>
+      <div style="margin-top:8px;"><label class="field-lbl">Details Awaiting Confirmation</label><textarea rows="2" onchange="currentBrief.summary.awaiting_confirmation=this.value">${esc(b.summary.awaiting_confirmation)}</textarea></div>
+    </div>
+  `;
+
+  // Confirmed
+  document.getElementById("tab-confirmed").innerHTML = `
+    <h3>A. Confirmed Requirements</h3>
+    ${b.confirmed_requirements.length ? b.confirmed_requirements.map((r,i) => `
+      <div class="card card-confirmed">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <div><b style="color:#6ee7b7">${esc(r.id)}</b> <span class="badge b-info">${esc(r.category)}</span></div>
+          <span class="badge b-confirmed">✓ Confirmed</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;"><b>Original Sentence:</b> "${esc(r.original_sentence)}"</div>
+        <div class="item-row">
+          <input type="text" value="${esc(r.requirement)}" onchange="currentBrief.confirmed_requirements[${i}].requirement=this.value" />
+          <input type="text" value="${esc(r.category)}" onchange="currentBrief.confirmed_requirements[${i}].category=this.value" />
+          <button class="btn btn-sm btn-danger" onclick="currentBrief.confirmed_requirements.splice(${i},1);renderBrief();">🗑️</button>
+        </div>
+      </div>
+    `).join("") : '<div class="empty">No unambiguous requirements extracted yet.</div>'}
+  `;
+
+  // Vague
+  document.getElementById("tab-vague").innerHTML = `
+    <h3>B. Unclear / Vague Statements</h3>
+    <div class="verbatim" style="margin-bottom:12px;">${highlightVague(b.original_request, b.vague_terms_found)}</div>
+    ${b.vague_statements.length ? b.vague_statements.map(v => `
+      <div class="card card-vague">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <div><b style="color:#fcd34d">${esc(v.id)}</b> <mark class="vague-chip">${esc(v.term)}</mark></div>
+          <span class="badge b-vague">${esc(v.category)}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-2);margin-top:6px;"><b>Why Unclear:</b> ${esc(v.reason)}</div>
+        <div style="font-size:12.5px;color:#fde68a;margin-top:3px;"><b>Clarification Needed:</b> ${esc(v.clarification_needed)}</div>
+      </div>
+    `).join("") : '<div class="empty">No common vague words detected.</div>'}
+  `;
+
+  // Missing & Decisions
+  document.getElementById("tab-missing").innerHTML = `
+    <h3>C. Missing Information</h3>
+    ${b.missing_information.map(m => `
+      <div class="card card-missing">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          <b style="color:#fda4af">${esc(m.category)}</b>
+          <div><span class="badge b-vague">${esc(m.importance)}</span> <span class="badge b-missing">${esc(m.status)}</span></div>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-2);margin-top:4px;">${esc(m.reason)}</div>
+      </div>
+    `).join("")}
+    <h3 style="margin-top:16px;">D. Decisions Still Required</h3>
+    ${b.decisions_required.map((d,i) => `
+      <div class="card card-decision">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="color:#ddd6fe">${esc(d.id)} — ${esc(d.category)}</b>
+          <span class="badge b-decision">${esc(d.status)}</span>
+        </div>
+        <div class="item-row">
+          <input type="text" value="${esc(d.decision)}" onchange="currentBrief.decisions_required[${i}].decision=this.value" />
+          <select onchange="currentBrief.decisions_required[${i}].status=this.value">
+            ${["To be confirmed","Client Reviewing","Confirmed"].map(s => `<option ${d.status===s?"selected":""}>${s}</option>`).join("")}
+          </select>
+          <button class="btn btn-sm btn-danger" onclick="currentBrief.decisions_required.splice(${i},1);renderBrief();">🗑️</button>
+        </div>
+      </div>
+    `).join("")}
+  `;
+
+  // Original
+  document.getElementById("tab-original").innerHTML = `
+    <h3>E. Original Client Request (Exact Verbatim)</h3>
+    <div class="verbatim">${esc(b.original_request)}</div>
+    <div class="row-actions"><button class="btn btn-primary" onclick="copyText(currentBrief.original_request, 'Original request copied!')">📋 Copy Original Request</button></div>
+  `;
+
+  // Deliverables
+  document.getElementById("tab-deliverables").innerHTML = `
+    <h3>F. Deliverables Checklist</h3>
+    <div class="card">
+      ${b.deliverables.map((d,i) => `
+        <div class="deliv-row">
+          <input type="checkbox" ${d.checked ? "checked" : ""} onchange="currentBrief.deliverables[${i}].checked=this.checked" />
+          <input type="text" value="${esc(d.task)}" onchange="currentBrief.deliverables[${i}].task=this.value" />
+          <select onchange="currentBrief.deliverables[${i}].status=this.value">
+            ${["Confirmed Scope","To be confirmed","Suggested Standard","Completed"].map(s => `<option ${d.status===s?"selected":""}>${s}</option>`).join("")}
+          </select>
+          <button class="btn btn-sm btn-danger" onclick="currentBrief.deliverables.splice(${i},1);renderBrief();">🗑️</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-left:36px;">↳ Ref: ${esc(d.reference)}</div>
+      `).join("")}
+      <div class="row-actions" style="margin-top:14px;">
+        <input type="text" id="newDelTask" placeholder="Add new deliverable task..." style="max-width:340px;" />
+        <button class="btn btn-sm btn-primary" onclick="addDeliverable()">➕ Add Item</button>
+      </div>
+    </div>
+  `;
+
+  // Questions
+  document.getElementById("tab-questions").innerHTML = `
+    <h3>G. Questions to Ask the Client</h3>
+    ${b.client_questions.map((q,i) => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div><b>${esc(q.id)}</b> <span class="badge b-info">${esc(q.category)}</span></div>
+          <span class="badge ${q.priority==='High'?'b-missing':(q.priority==='Medium'?'b-vague':'b-info')}">${esc(q.priority)} Priority</span>
+        </div>
+        <div class="item-row">
+          <input type="text" value="${esc(q.question)}" onchange="currentBrief.client_questions[${i}].question=this.value" />
+          <select onchange="currentBrief.client_questions[${i}].priority=this.value;renderBrief();">
+            ${["High","Medium","Low"].map(p => `<option ${q.priority===p?"selected":""}>${p}</option>`).join("")}
+          </select>
+          <button class="btn btn-sm btn-danger" onclick="currentBrief.client_questions.splice(${i},1);renderBrief();">🗑️</button>
+        </div>
+      </div>
+    `).join("")}
+    <button class="btn btn-primary" onclick="copyText(formatQuestions(), 'Questions copied!')">📋 Copy Client Questions</button>
+  `;
+
+  // Export & Approve
+  const approved = b.approval_status === "Approved";
+  document.getElementById("tab-export").innerHTML = `
+    <div class="notice">⚠️ <b>Important Notice:</b> BriefReady produces rule-based suggestions. Review and approve before sharing with clients or committing scope.</div>
+    <div class="card">
+      <div style="margin-bottom:10px;">
+        <b>Approval Status:</b> <span class="badge ${approved?'b-confirmed':'b-vague'}">${esc(b.approval_status)}</span>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:12px;cursor:pointer;">
+        <input type="checkbox" id="chkReviewed" ${approved?"checked":""} onchange="document.getElementById('btnApprove').disabled=!this.checked" />
+        I have reviewed this brief and verified all confirmed vs. "To be confirmed" items.
+      </label>
+      <div class="row-actions">
+        <button id="btnApprove" class="btn btn-primary" ${approved?"":"disabled"} onclick="approveBrief()">✅ Approve Brief</button>
+        <button class="btn" onclick="saveCurrentBrief()">💾 Save to Browser</button>
+        <button class="btn" onclick="copyText(formatFullBrief(), 'Complete brief copied!')">📋 Copy Complete Brief</button>
+        <button class="btn" onclick="downloadTxt()">📝 Download TXT</button>
+      </div>
+    </div>
+    <div class="info-bar">Need formatted <b>PDF / DOCX / Markdown</b> downloads, <b>Auth / Admin MFA</b>, <b>Sharing</b>, or <b>SQLite</b> history? Open <b>BriefReady AI</b> at <a href="http://localhost:8000" target="_blank" style="color:#7dd3fc;">http://localhost:8000</a> (<code>python -m uvicorn briefready_ai.main:app --port 8000</code>).</div>
+    <div class="card">
+      <h3>Preview Complete Text Brief</h3>
+      <div class="verbatim" style="font-family:monospace;font-size:12.5px;">${esc(formatFullBrief())}</div>
+    </div>
+  `;
+}
+
+function addDeliverable() {
+  const inp = document.getElementById("newDelTask");
+  if (!inp.value.trim()) return;
+  currentBrief.deliverables.push({ id:`DEL-${String(currentBrief.deliverables.length+1).padStart(3,"0")}`, task:inp.value.trim(), status:"To be confirmed", reference:"Added manually", checked:false });
+  renderBrief();
+  toast("Deliverable added!");
+}
+
+function approveBrief() {
+  currentBrief.approval_status = "Approved";
+  renderBrief();
+  toast("Brief Approved!");
+}
+
+function formatQuestions() {
+  return currentBrief.client_questions.map(q => `[${q.priority}] ${q.id} (${q.category}): ${q.question}`).join("\n");
+}
+
+function formatFullBrief() {
+  const b = currentBrief;
+  return [
+    "BRIEFREADY — STRUCTURED PROJECT BRIEF",
+    "Tagline: Smart Briefs. Clear Directions.",
+    "=".repeat(56),
+    `Project: ${b.project_name} | Category: ${b.project_category}`,
+    `Status: ${b.approval_status} | Info Completeness: ${b.completeness.score}% (${b.completeness.band})`,
+    `Budget: ${b.summary.budget} | Deadline: ${b.summary.deadline}`,
+    "",
+    "PROJECT SUMMARY",
+    `- Wants: ${b.summary.what_client_wants}`,
+    `- Objective: ${b.summary.main_objective}`,
+    `- Scope: ${b.summary.confirmed_scope}`,
+    `- Awaiting Confirmation: ${b.summary.awaiting_confirmation}`,
+    "",
+    "A. CONFIRMED REQUIREMENTS",
+    ...(b.confirmed_requirements.length ? b.confirmed_requirements.map(r => `- [${r.id}] (${r.category}) ${r.requirement} | Ref: "${r.original_sentence}"`) : ["- None extracted"]),
+    "",
+    "B. UNCLEAR / VAGUE STATEMENTS",
+    ...(b.vague_statements.length ? b.vague_statements.map(v => `- "${v.term}" (${v.category}): ${v.reason} -> ${v.clarification_needed}`) : ["- None flagged"]),
+    "",
+    "C. MISSING INFORMATION",
+    ...b.missing_information.map(m => `- ${m.category} [${m.importance}]: ${m.status} — ${m.reason}`),
+    "",
+    "D. DECISIONS STILL REQUIRED",
+    ...b.decisions_required.map(d => `- [${d.id}] ${d.decision} (${d.status})`),
+    "",
+    "E. ORIGINAL CLIENT REQUEST (VERBATIM)",
+    b.original_request,
+    "",
+    "F. DELIVERABLES CHECKLIST",
+    ...b.deliverables.map(d => `${d.checked?"[x]":"[ ]"} ${d.task} (${d.status})`),
+    "",
+    "G. QUESTIONS TO ASK THE CLIENT",
+    ...b.client_questions.map(q => `- [${q.priority}] ${q.question}`),
+    "",
+    "Notice: Rule-based suggestions only. Human review required before use."
+  ].join("\n");
+}
+
+function copyText(txt, msg) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(() => toast(msg)).catch(() => fallbackCopy(txt, msg));
+  } else fallbackCopy(txt, msg);
+}
+function fallbackCopy(txt, msg) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  document.execCommand("copy"); document.body.removeChild(ta);
+  toast(msg);
+}
+
+function downloadTxt() {
+  const blob = new Blob([formatFullBrief()], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (currentBrief.project_name.replace(/[^a-z0-9-_]+/gi, "_") || "BriefReady") + ".txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("TXT brief downloaded!");
+}
+
+function getSaved() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); } catch { return []; }
+}
+function setSaved(list) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(list));
+  updateSideStats();
+}
+function updateSideStats() {
+  const list = getSaved();
+  document.getElementById("statTotal").textContent = list.length;
+  document.getElementById("statApproved").textContent = list.filter(x => x.approval_status === "Approved").length;
+}
+function saveCurrentBrief() {
+  const list = getSaved();
+  const id = currentSavedId || ("BR-" + Date.now().toString(36).toUpperCase());
+  const rec = { ...JSON.parse(JSON.stringify(currentBrief)), uid: id, saved_at: new Date().toLocaleString() };
+  const idx = list.findIndex(x => x.uid === id);
+  if (idx >= 0) list[idx] = rec; else list.unshift(rec);
+  currentSavedId = id;
+  setSaved(list);
+  toast(`Saved project ${id}!`);
+}
+function renderSaved() {
+  const q = (document.getElementById("searchSaved").value || "").toLowerCase();
+  const list = getSaved().filter(x => !q || (x.project_name + " " + x.uid + " " + x.original_request).toLowerCase().includes(q));
+  const box = document.getElementById("savedList");
+  if (!list.length) { box.innerHTML = '<div class="empty">No saved briefs yet. Save a brief from <b>Create Brief → Approve &amp; Export</b>.</div>'; return; }
+  box.innerHTML = list.map(r => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <div><b>${esc(r.project_name)}</b> <span class="badge b-info">${esc(r.uid)}</span></div>
+        <span class="badge ${r.approval_status==='Approved'?'b-confirmed':'b-vague'}">${esc(r.approval_status)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin:5px 0;">Saved: ${esc(r.saved_at)} • Info: ${r.completeness.score}%</div>
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:8px;">"${esc(r.original_request.slice(0,150))}${r.original_request.length>150?'...':''}"</div>
+      <div class="row-actions">
+        <button class="btn btn-sm btn-primary" onclick="openSaved('${esc(r.uid)}')">✏️ Open &amp; Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="delSaved('${esc(r.uid)}')">🗑️ Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+function openSaved(uid) {
+  const rec = getSaved().find(x => x.uid === uid);
+  if (!rec) return;
+  currentBrief = JSON.parse(JSON.stringify(rec));
+  currentSavedId = uid;
+  document.getElementById("projName").value = rec.project_name;
+  document.getElementById("projCat").value = rec.project_category || "";
+  document.getElementById("reqInput").value = rec.original_request;
+  goPage("create");
+  document.getElementById("emptyState").style.display = "none";
+  document.getElementById("briefWorkspace").style.display = "block";
+  renderBrief();
+}
+function delSaved(uid) {
+  setSaved(getSaved().filter(x => x.uid !== uid));
+  renderSaved();
+  toast("Deleted project.");
+}
+
+// Populate Samples Page
+document.getElementById("samplesContainer").innerHTML = Object.entries(SAMPLES).map(([id, s]) => `
+  <div class="card card-info">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+      <h3>${esc(s.name)}</h3>
+      <span class="badge b-info">${esc(s.category)}</span>
+    </div>
+    <p class="sub" style="font-size:13px;margin:6px 0 10px;">${esc(s.desc)}</p>
+    <div class="verbatim" style="font-size:13px;margin-bottom:10px;">${esc(s.text)}</div>
+    <button class="btn btn-primary" onclick="loadSample('${id}', true)">⚡ Load &amp; Analyze ${esc(s.name)}</button>
+  </div>
+`).join("");
+
+updateSideStats();
+</script>
+</body>
+</html>
